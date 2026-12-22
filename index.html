@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>GPA ngành Tâm lý học</title>
-<meta name="description" content="Bảng quản lý GPA, lịch học và ôn thi ngành Tâm lý học">
+<meta name="description" content="Bảng quản lý GPA, ôn thi và tài liệu ngành Tâm lý học">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cbb89d'/%3E%3Cpath d='M9 17l5 5 10-12' fill='none' stroke='%239c3d2e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Patrick+Hand&display=swap">
@@ -87,12 +87,14 @@ input[type=color]{padding:4px;cursor:pointer}input[type=range]{padding:0;accent-
 .dd{display:grid;grid-template-columns:minmax(0,1fr) 120px 150px minmax(0,230px);gap:8px 18px;align-items:end;padding:14px 0;border-top:1px solid var(--line)}.dd>:first-child{align-self:center}.kq b{font-size:26px;line-height:1.15;display:block}.kq b.s{font-size:17px}
 .qk{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px 48px;align-items:start}.qk table{font-size:16px}.qk td:last-child,.qk th:last-child{text-align:right}
 @media(max-width:700px){.dd{grid-template-columns:1fr 1fr}.dd>:first-child,.dd>:last-child{grid-column:1/-1}.qk{grid-template-columns:minmax(0,1fr)}}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px 16px;align-items:end}.kn{padding:12px 0;border-top:1px solid var(--line);max-width:80ch}.kn p{margin:4px 0 0}.kn summary{font-weight:600;cursor:pointer;padding:0}.l li a,.kn a,.nk a{color:var(--vio);overflow-wrap:anywhere}.l li.tl>span{flex:1;min-width:0}.nk{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px}.nk a{padding:10px 0}.ld.ok{text-decoration:line-through;opacity:.7}
+@media(max-width:700px){.tk{grid-template-columns:minmax(0,1fr)}}
 .no-oly .oly{background-image:none}.no-khoanh .mark svg{display:none}.no-ma .ma,.no-he4 .h4,.no-tt .tt{visibility:hidden}.no-ma .ma{display:none}
 .no-chart .b-chart,.no-figs .figs,.no-sim .b-sim,.no-risk .b-risk,.no-dist .b-dist,.no-up .b-up{display:none}.no-chart .hero,.no-sim .s1,.no-risk .s1,.no-dist .s2,.no-up .s2{grid-template-columns:minmax(0,1fr)}.no-sim.no-risk .s1,.no-dist.no-up .s2{display:none}
 </style></head><body>
 <img id="cover" alt="" hidden><header class="band"><div class="w"><div class="top"><h1 id="ttl">GPA ngành Tâm lý học</h1><p id="now"></p></div>
 <nav aria-label="Các trang">
-<a href="#bang-diem">Bảng điểm</a><a href="#du-doan">Điểm cần thi</a><a href="#tong-quan">Tổng quan</a><a href="#on-thi">Ôn thi</a><a href="#viec">Việc cần làm</a><a href="#giao-dien">Giao diện</a><a href="#cai-dat">Cài đặt</a></nav></div></header>
+<a href="#bang-diem">Bảng điểm</a><a href="#du-doan">Điểm cần thi</a><a href="#tong-quan">Tổng quan</a><a href="#on-thi">Ôn thi</a><a href="#tai-lieu">Tài liệu</a><a href="#viec">Việc cần làm</a><a href="#giao-dien">Giao diện</a><a href="#cai-dat">Cài đặt</a></nav></div></header>
 <div id="note"></div><main id="main"><div class="w"><section><p>Đang tải dữ liệu của bạn…</p></section></div></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="tip" hidden></div>
 <script>
@@ -114,7 +116,7 @@ const KHO=(()=>{const KEY='gpa-tlh-data',URLS={};let cb=null,docs;
  const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});
  return{url:i=>URLS[i]||'',use:async n=>n==='db'?{collection:()=>coll}:n==='user'?{id:async()=>'toi'}:n==='assets'?assets:null,
   async xuat(){const l=await all().catch(()=>[]);return JSON.stringify({app:'gpa-tlh',ngay:new Date().toISOString(),docs:cur(),anh:await Promise.all(l.map(async a=>({id:a.id,type:a.type,at:a.at,data:await b64(new Blob([a.data],{type:a.type}))})))})},
-  doc(t){const o=JSON.parse(t);if(o?.app!=='gpa-tlh'||!o.docs||typeof o.docs!=='object'||!Object.entries(o.docs).every(([i,d])=>/^[\w-]{1,80}$/.test(i)&&['course','session','task','settings','gone'].includes(d?.kind)&&(d.kind!=='course'||Number.isFinite(d.credits))))throw Error();o.anh=(Array.isArray(o.anh)?o.anh:[]).filter(a=>/^[\w-]{16,80}$/.test(a?.id)&&/^image\//.test(a.type)&&/^data:image\//.test(a.data));return o},
+  doc(t){const o=JSON.parse(t);if(o?.app!=='gpa-tlh'||!o.docs||typeof o.docs!=='object'||!Object.entries(o.docs).every(([i,d])=>/^[\w-]{1,80}$/.test(i)&&['course','session','task','settings','gone','tl','th'].includes(d?.kind)&&(d.kind!=='course'||Number.isFinite(d.credits))))throw Error();o.anh=(Array.isArray(o.anh)?o.anh:[]).filter(a=>/^[\w-]{16,80}$/.test(a?.id)&&/^image\//.test(a.type)&&/^data:image\//.test(a.data));return o},
   async nhap(o){for(const a of o.anh)await tx('readwrite',s=>{const b=atob(a.data.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return s.put({id:a.id,type:a.type,at:a.at||0,data:u.buffer})});save(o.docs);(await all()).forEach(show);emit()}}})();
 </script>
 <script>
@@ -211,7 +213,7 @@ const PK=PT.flatMap(g=>g[1].map(p=>p[0]));
 const DEF=[{bg:'#fffdf4',ink:'#372800',mut:'#6e5d2c',line:'#eee0ae',paper:'#ffffff',grid:'#f8efcf',band:'#ffe066',on:'#372800',pink:'#fff2bd',red:'#c9281c',vio:'#875600',fill:'#ffc933',btn:'#ffd43b',btnk:'#372800',bd:'#9c8641'},{bg:'#1c1708',ink:'#fff6d9',mut:'#cdbf93',line:'#453a1a',paper:'#282110',grid:'#362d15',band:'#f3cd4e',on:'#372800',pink:'#40340f',red:'#ff8a75',vio:'#ffd65c',fill:'#f3cd4e',btn:'#f3cd4e',btnk:'#372800',bd:'#85733c'}];
 const THEMES=[['Vàng gà con','#ffe066','#c9281c'],['Hồng dâu','#ffb3c7','#b3123f'],['Đỏ mận','#8e2440','#c2255c'],['Cam đào','#ffb98a','#b8330f'],['Xanh bạc hà','#a8e6cf','#c0392b'],['Xanh rêu','#4f6b3a','#b5441f'],['Xanh trời','#a5d8ff','#c9281c'],['Xanh đại dương','#1f5f99','#c9281c'],['Tím oải hương','#d0bfff','#a61e6e'],['Nâu cà phê','#7a5236','#b3261e'],['Xám tối giản','#d9d9d9','#b3261e'],['Đen trắng','#1f1f1f','#b3261e'],['Be cát','#cbb89d','#9c3d2e'],['Nâu đất','#8c6a56','#9c3d2e'],['Đồng cháy','#9a5b3c','#8f2f24'],['Hồng đất','#b5838d','#8c3147'],['Rượu vang','#5e2a35','#a63446'],['Tím khói','#7a6a84','#943a52'],['Ô liu','#6b6a3a','#a3452c'],['Xanh rêu khói','#7d8a6c','#9c4430'],['Xanh cổ vịt','#2f5d62','#a8452f'],['Xanh xám','#5f7480','#a03c3c'],['Xanh đêm','#24344d','#a83f3f'],['Than chì','#3a3d42','#a34141']];
 const FONTS=['Be Vietnam Pro','Nunito','Quicksand','Montserrat','Baloo 2','Lora','Playfair Display','Patrick Hand'];
-const OFF=[['Trang Tổng quan',[['chart','Biểu đồ GPA từng kỳ'],['figs','Bốn con số chính'],['sim','Giả lập điểm'],['risk','Môn đang rủi ro'],['dist','Cơ cấu điểm chữ'],['up','Kiểm tra sắp tới'],['oly','Nền giấy ô ly'],['khoanh','Vòng khoanh quanh điểm']]],['Bảng điểm',[['ma','Mã học phần'],['he4','Cột hệ 4'],['tt','Cột trạng thái']]],['Ảnh và thanh menu',[['pics','Dải ảnh trang trí'],['m-du-doan','Điểm cần thi'],['m-tong-quan','Tổng quan'],['m-on-thi','Ôn thi'],['m-viec','Việc cần làm']]]];
+const OFF=[['Trang Tổng quan',[['chart','Biểu đồ GPA từng kỳ'],['figs','Bốn con số chính'],['sim','Giả lập điểm'],['risk','Môn đang rủi ro'],['dist','Cơ cấu điểm chữ'],['up','Kiểm tra sắp tới'],['oly','Nền giấy ô ly'],['khoanh','Vòng khoanh quanh điểm']]],['Bảng điểm',[['ma','Mã học phần'],['he4','Cột hệ 4'],['tt','Cột trạng thái']]],['Ảnh và thanh menu',[['pics','Dải ảnh trang trí'],['m-du-doan','Điểm cần thi'],['m-tong-quan','Tổng quan'],['m-on-thi','Ôn thi'],['m-tai-lieu','Tài liệu'],['m-viec','Việc cần làm']]]];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lum=h=>rgb(h).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0);
 const ctr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const hsl=h=>{const[r,g,b]=rgb(h).map(v=>v/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;return[d?60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4):0,d?d/(1-Math.abs(2*l-1))*100:0,l*100]};
@@ -266,6 +268,50 @@ function sum(){
  const sim=agg(best([...lk,...study.map(c=>({...c,g4:c.sim??c.g4})).filter(c=>c.g4!=null)]));
  return{s,every,cs,lk,a,cur,terms,study,sim:sim.gpa,need:need(s,a),delta:ct?.gpa!=null&&pv?fix(ct.gpa)-fix(pv.gpa):null}}
 const rank=(s,g)=>g==null?'':([...s.ranks].sort((a,b)=>b[0]-a[0]).find(r=>g+1e-9>=r[0])||['',''])[1];
+
+// ---- Tài liệu ôn thi ----
+const MANG=true; // bản web riêng tự tìm qua mạng
+// [khái niệm trọng tâm trên Wikipedia, cụm từ tìm bài báo, ngôn ngữ Wikipedia]
+const KN={
+"TBĐC0323H":['Trầm cảm|Rối loạn lo âu|Tâm thần phân liệt|Rối loạn lưỡng cực|Rối loạn ám ảnh cưỡng chế|Rối loạn nhân cách|Rối loạn stress sau sang chấn|Rối loạn ăn uống|Hoang tưởng|Ảo giác','rối loạn lo âu|trầm cảm|rối loạn tâm thần'],
+"TLLĐ0322H":['Tháp nhu cầu của Maslow|Hội chứng kiệt sức|Công thái học|Nhu cầu|Mâu thuẫn|Nhóm xã hội','động lực làm việc|stress nghề nghiệp|sự hài lòng trong công việc'],
+"LOGI0722L":['Logic|Khái niệm|Suy luận|Suy luận diễn dịch|Suy luận quy nạp|Tam đoạn luận|Ngụy biện','logic học|tư duy logic'],
+"KNGT0322H":['Giao tiếp|Giao tiếp phi ngôn ngữ|Ngôn ngữ cơ thể|Thuyết trình|Kỹ năng mềm|Mâu thuẫn','kỹ năng giao tiếp'],
+"ATL10621H":['Psychology|Behaviorism|Cognitive psychology|Developmental psychology|Social psychology|Personality|Sigmund Freud|Jean Piaget','tiếng Anh chuyên ngành','en'],
+"ATL20621H":['Perception|Memory|Emotion|Motivation|Classical conditioning|Operant conditioning|Attachment theory|Mental disorder|Psychotherapy|Intelligence','tiếng Anh chuyên ngành','en'],
+"TLĐC0322L":['Nhận thức|Cảm giác|Tri giác|Trí nhớ|Tư duy|Tưởng tượng|Cảm xúc|Nhân cách|Ý thức|Vô thức','tâm lý học đại cương|đặc điểm tâm lý'],
+"TLXH0322L":['Tâm lý học xã hội|Ảnh hưởng xã hội|Định kiến|Hiệu ứng bàng quan|Thí nghiệm Milgram|Thí nghiệm nhà tù Stanford|Tâm lý bầy đàn|Chuẩn mực xã hội','tâm lý xã hội'],
+"LSTL0323H":['Wilhelm Wundt|William James|Sigmund Freud|Phân tâm học|Ivan Petrovich Pavlov|John B. Watson|Chủ nghĩa hành vi|B. F. Skinner|Tâm lý học Gestalt|Tâm lý học nhân văn|Carl Rogers|Lev Vygotsky','lịch sử tâm lý học|phân tâm học'],
+"TLPT0323H":['Tâm lý học phát triển|Jean Piaget|Erik Erikson|Lev Vygotsky|Thuyết gắn bó|Dậy thì|Albert Bandura','phát triển tâm lý|tâm lý lứa tuổi'],
+"HVCN0323H":['Hành vi|Chủ nghĩa hành vi|Phân tâm học|Erik Erikson|Thuyết gắn bó|Albert Bandura|Chuẩn mực xã hội|Nhóm xã hội|Gia đình','hành vi lệch chuẩn|môi trường xã hội'],
+"TLHĐ0323H":['Bắt nạt học đường|Rối loạn tăng động giảm chú ý|Tự kỷ|Dậy thì|Thuyết gắn bó','tâm lý học đường|tư vấn tâm lý']};
+// Liên kết đã mở thử ngày 22/12/2026
+const KTL={
+"TBĐC0323H":[['Cẩm nang MSD: Tâm thần','https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-t%C3%A2m-th%E1%BA%A7n','Triệu chứng, chẩn đoán, điều trị từng rối loạn. Tiếng Việt, đọc miễn phí']],
+"TLLĐ0322H":[['Giáo trình Tâm lý học lao động, Lương Văn Úc (2011)','https://lib.hpu.edu.vn/handle/123456789/219','NXB Đại học Kinh tế Quốc dân, 387 trang. Trang thư viện số, có thể phải đăng nhập mới tải được']],
+"LOGI0722L":[['Logic học, Phạm Đình Nghiệm','https://www2.hcmuaf.edu.vn/data/pvhien/Pham%20Dinh%20Nghiem-Logic%20hoc.pdf','NXB Đại học Quốc gia TP.HCM, PDF 189 trang']],
+"KNGT0322H":[['Đề cương Văn hóa giao tiếp và Kỹ năng giao tiếp','https://hcmussh.edu.vn/static/document/15.%20V%C4%83n%20h%C3%B3a%20giao%20ti%E1%BA%BFp.pdf','ĐH KHXH&NV TP.HCM, PDF 10 trang']],
+"TLPT0323H":[['Đề cương Tâm lý học phát triển','https://hvpnvn.edu.vn/UserFiles/Files/FileAttach/DCTLHphattrien.pdf','Học viện Phụ nữ Việt Nam, PDF 16 trang, có câu hỏi thảo luận']],
+"HVCN0323H":[['Đề cương Hành vi con người và môi trường xã hội','https://daotao.vnuf.edu.vn/documents/94121951/108645677/23.DCCT-Hanh-vi-con-ng%C6%B0%E1%BB%9Di-v%C3%A0-MTXH-m%E1%BB%9Bi-0-08-2021.doc','ĐH Lâm nghiệp, tệp Word, có mục lục chi tiết từng chương']],
+"TLHĐ0323H":[['Kỹ năng tư vấn tâm lý học đường','https://csdlkhoahoc.hueuni.edu.vn/data/2023/8/Ky_nang_tu_van_TL.pdf','Sách chuyên khảo, NXB Đại học Huế 2022, PDF 99 trang']]};
+const SACHTA=['CLIL Textbook on Psychology','https://home.hirosaki-u.ac.jp/salc/wp-content/uploads/sites/68/CLIL-PSY-Textbook.pdf','ĐH Hirosaki, học tiếng Anh qua nội dung tâm lý học, PDF 92 trang'],OST=['Psychology 2e, OpenStax','https://openstax.org/details/books/psychology-2e','Giáo trình nhập môn tiếng Anh, đọc và tải miễn phí'];
+KTL.ATL10621H=KTL.ATL20621H=[SACHTA,OST];KTL["TLĐC0322L"]=KTL["TLXH0322L"]=[OST];
+let tlm='',tlq='',che=false;const TL={};
+const duoc=u=>/^https?:\/\//i.test(u||''),tuTim=c=>c.name.replace(/\s*(đại cương|cơ bản|\d)$/i,'');
+const tomGon=t=>{t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=420)return t;const k=t.slice(0,420),i=k.lastIndexOf('. ');return i>120?k.slice(0,i+1):k.slice(0,k.lastIndexOf(' '))+'…'};
+async function lay(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const q=await fetch(u,{signal:c.signal,referrerPolicy:'no-referrer',credentials:'omit'});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
+async function layWiki(ds,q,ng){const l=ds?.split('|'),p=new URLSearchParams({action:'query',format:'json',formatversion:2,origin:'*',redirects:1,prop:'extracts|pageprops',ppprop:'disambiguation',exintro:1,explaintext:1,exlimit:20,...(l?{titles:ds}:{generator:'search',gsrsearch:q,gsrlimit:8})});
+ const o=(await lay(`https://${ng}.wikipedia.org/w/api.php?${p}`)).query||{},ve={};(o.normalized||[]).concat(o.redirects||[]).forEach(x=>ve[x.from]=x.to);
+ const ps=(o.pages||[]).filter(x=>!x.missing&&!x.pageprops&&x.extract?.length>60),cuoi=n=>{for(let i=0;i<4&&ve[n];i++)n=ve[n];return n};
+ const kq=l?l.map(n=>[n,ps.find(x=>x.title===cuoi(n))]).filter(x=>x[1]):ps.sort((a,b)=>a.index-b.index).map(x=>[x.title,x]);
+ return kq.map(([n,x])=>({n,t:tomGon(x.extract),u:`https://${ng}.wikipedia.org/wiki/`+encodeURIComponent(x.title.replace(/ /g,'_'))}))}
+async function layBao(q){const ph=q.split('|').map(x=>'"'+x.replace(/["|,:]/g,' ').trim()+'"').join('|');
+ const o=await lay('https://api.openalex.org/works?per_page=8&select=title,publication_year,open_access,primary_location&filter='+encodeURIComponent('is_oa:true,language:vi,title.search:'+ph));
+ return(o.results||[]).map(x=>({n:String(x.title||'').replace(/<[^>]*>/g,''),u:x.open_access?.oa_url||x.primary_location?.landing_page_url,s:[x.primary_location?.source?.display_name,x.publication_year].filter(Boolean).join(', ')})).filter(x=>x.n&&duoc(x.u))}
+const khoaTL=(id,q)=>id+'|'+q;
+async function tim(c,q,lai){const k=khoaTL(c.id,q);if(TL[k]&&!lai)return;const o=TL[k]={dang:true},v=!q&&KN[c.code];
+ const[w,b]=await Promise.allSettled([layWiki(v?.[0],q||tuTim(c),v?.[2]||'vi'),layBao(q||v?.[1]||tuTim(c))]);
+ o.w=w.value;o.b=b.value;o.dang=false;if(TL[k]===o&&tab==='tai-lieu')typing()||down?due=true:render()}
 
 // ---- Điểm thi cần đạt ----
 const laThi=t=>/thi|kthp/i.test(t||'');
@@ -408,6 +454,21 @@ const V={
  <table><thead><tr><th>Muốn đạt</th><th>Điểm môn từ</th><th>Hệ 4</th><th>Điểm thi tối thiểu</th></tr></thead><tbody>${dat.map(x=>{const v=q==null?undefined:canThi(q,T0.W,T0.E,x[0],s);return`<tr><td><b>${e(x[2])}</b></td><td>${x[0].toFixed(1)}</td><td>${x[1].toFixed(1)}</td><td>${v===undefined?'–':v?`<b>${o1(v)}</b>`:`<span class="mut">${o1(v)}</span>`}</td></tr>`}).join('')}</tbody></table></div></section>
  <section><div class="row"><h2>Từng môn của bạn</h2><select class="s" id="dk" aria-label="Chọn học kỳ">${opt(ks.map(v=>[v,tn(v)]),k)}</select></div><p class="mut head">Điểm quá trình và mức muốn đạt được lưu vào môn, Bảng điểm cũng thấy. Môn tự chọn cần tick ở Bảng điểm mới hiện ở đây.</p>
  ${l.map(c=>{const t=tach(c,s),kh=c.final!=null||t.n>1;return`<div class="dd"><div><b>${e(c.name)}</b><br><span class="mut">${c.credits} tín chỉ</span></div><label>Điểm quá trình<input id="qp${c.id}" data-qp="${c.id}" inputmode="decimal" value="${t.p==null?'':fix(Math.round(t.p*100)/100)}" ${kh?'disabled':''}></label><label>Muốn đạt<select id="tg${c.id}" data-tgt="${c.id}"><option value="">Chưa chọn</option>${opt(dat.map(x=>[x[2],`${x[2]} (từ ${x[0].toFixed(1)})`]),c.target)}</select></label><div class="kq">${kq(c)}</div></div>`}).join('')||'<p>Kỳ này chưa có môn nào.</p>'}</section></div>`},
+'tai-lieu'({s,every}){const on=Object.keys(exOf(s).sel).map(i=>every.find(c=>c.id===i)).filter(Boolean),kh=every.filter(c=>!on.includes(c)).sort((a,b)=>key(a)-key(b)),c=every.find(x=>x.id===tlm)||on[0]||kh[0];if(!c)return'<div class="w"><section><p>Chưa có môn nào.</p></section></div>';
+ const luu=of('tl').filter(x=>x.c===c.id),da=u=>luu.some(x=>x.url===u),th=MANG?null:docs['th'+c.id],o=TL[khoaTL(c.id,tlq)]||{},ten=tlq||c.name,Q=encodeURIComponent;if(MANG&&!TL[khoaTL(c.id,tlq)])setTimeout(()=>tim(c,tlq));
+ const li=(n,u,m)=>`<li class="tl"><span><a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(n)}</a>${m?`<br><span class="mut">${e(m)}</span>`:''}</span>${da(u)?'<span class="mut">Đã lưu</span>':`<button data-a="tluu" data-id="${c.id}" data-n="${e(n)}" data-u="${e(u)}" aria-label="Lưu ${e(n)}">Lưu</button>`}</li>`;
+ const y=th?.y||o.w,b=th?.b||o.b,tim1='Tìm lại';
+ const kn=x=>`<div class="kn">${che?`<details><summary>${e(x.n)}</summary><p>${e(x.t)}</p></details>`:`<b>${e(x.n)}</b><p>${e(x.t)}</p>`}${x.u&&!che?`<a href="${e(x.u)}" target="_blank" rel="noopener noreferrer" aria-label="Đọc thêm về ${e(x.n)}">Đọc thêm</a>`:''}</div>`;
+ return`<div class="w"><section><h2>Tài liệu ôn thi</h2><p class="mut head">${MANG?'Chọn môn, trang tự tìm khái niệm trên Wikipedia và bài báo đọc miễn phí trên OpenAlex.':''}</p>
+ <div class="tk"><label>Môn học<select id="tlm"><optgroup label="Đang ôn thi">${opt(on.map(x=>[x.id,x.name]),c.id)}</optgroup><optgroup label="Môn khác">${opt(kh.map(x=>[x.id,x.name]),c.id)}</optgroup></select></label><label>Từ khóa riêng (không bắt buộc)<input id="tlq" value="${e(tlq)}" maxlength="80" placeholder="Ví dụ: rối loạn lo âu"></label><button class="p" data-a="tim" data-id="${c.id}" ${o.dang?'disabled':''}>${o.dang?'Đang tìm…':tim1}</button></div>${o.loi?`<p class="red" role="status" style="margin-top:12px"><b>${e(o.loi)}</b></p>`:''}</section>
+ <section><div class="row"><h2>Tổng hợp nhanh${y?.length?`: ${y.length} khái niệm`:''}</h2>${y?.length?`<button data-a="che">${che?'Hiện hết giải thích':'Che để tự nhớ lại'}</button>`:''}</div>
+ ${y?.length?`<p class="mut head">${th?`Tổng hợp ngày ${dm(th.at)}${th.q?' cho từ khóa “'+e(th.q)+'”':''}. Có thể có chỗ sai, hãy đối chiếu với giáo trình.`:'Trích phần mở đầu bài Wikipedia, giấy phép CC BY-SA. Hãy đối chiếu với giáo trình trước khi học thuộc.'}</p>${y.map(kn).join('')}`:`<p>${o.dang?'Đang tìm…':MANG?(o.w?'Không tìm thấy khái niệm nào. Hãy thử từ khóa ngắn hơn.':'Chưa tải được Wikipedia. Hãy kiểm tra mạng rồi bấm Tìm lại.'):'Chưa có bản tổng hợp cho môn này.'}</p>`}
+ ${th?.h?.length?`<h3 style="margin-top:22px">Câu hỏi tự kiểm tra</h3><ol>${th.h.map(x=>`<li>${e(x)}</li>`).join('')}</ol>`:''}</section>
+ <section><h2 class="head">Tài liệu đọc miễn phí</h2>${!tlq&&KTL[c.code]?`<h3>Đã chọn sẵn cho môn này</h3><ul class="l">${KTL[c.code].map(x=>li(...x)).join('')}</ul>`:''}
+ ${MANG||b?.length?`<h3 style="margin-top:18px">${MANG?'Bài báo tiếng Việt':'Nguồn'}</h3>${b?.length?`<ul class="l">${b.map(x=>li(x.n,x.u,x.s)).join('')}</ul>`:`<p>${o.dang?'Đang tìm…':o.b?'Không có bài báo nào khớp. Hãy thử từ khóa khác.':'Chưa tải được danh sách bài báo. Hãy bấm Tìm lại sau ít phút.'}</p>`}`:''}
+ <h3 style="margin-top:18px">Tìm “${e(ten)}” ở trang khác</h3><div class="nk">${[['Giáo trình PDF trên Google','https://www.google.com/search?q='+Q(`giáo trình "${ten}" filetype:pdf`)],['Câu hỏi ôn tập trên Google','https://www.google.com/search?q='+Q(`câu hỏi ôn tập "${ten}" đáp án`)],['Google Scholar','https://scholar.google.com/scholar?hl=vi&q='+Q(ten)],['Video bài giảng trên YouTube','https://www.youtube.com/results?search_query='+Q('bài giảng '+ten)]].map(x=>`<a href="${e(x[1])}" target="_blank" rel="noopener noreferrer">${x[0]}</a>`).join('')}</div></section>
+ <section><h2 class="head">Đã lưu cho môn này</h2><ul class="l">${luu.map(x=>`<li class="tl"><input type="checkbox" id="td${x.id}" data-tld="${x.id}" ${x.doc?'checked':''} aria-label="Đã đọc ${e(x.name)}"><span class="ld ${x.doc?'ok':''}">${duoc(x.url)?`<a href="${e(x.url)}" target="_blank" rel="noopener noreferrer">${e(x.name)}</a>`:e(x.name)}</span><button class="q" data-a="del" data-id="${x.id}" aria-label="Xóa ${e(x.name)}">Xóa</button></li>`).join('')||'<li>Chưa lưu tài liệu nào.</li>'}</ul>
+ <div class="tk" style="margin-top:16px"><label>Tên tài liệu của bạn<input id="tln" maxlength="160"></label><label>Đường dẫn<input id="tlu" type="url" placeholder="https://"></label><button data-a="tlthem" data-id="${c.id}">Thêm tài liệu</button></div></section></div>`},
 'on-thi'({s,every}){const x=exOf(s),{L,S,miss}=sched(x),now=iso(new Date()),ok=S.filter(o=>x.done[o.id]).length;
  const by={};every.filter(c=>EX[c.code]).sort((a,b)=>key(a)-key(b)).forEach(c=>(by[key(c)]??=[]).push(c));
  const ks=[...S.map(o=>o.k),...L.map(c=>c.d)].sort(),wks=[];if(ks.length){let m=pd(ks[0]);m.setDate(m.getDate()-(m.getDay()+6)%7);for(let k=iso(m);k<=ks[ks.length-1]&&wks.length<30;k=add(k,7))wks.push(k)}
@@ -421,7 +482,7 @@ const V={
  <div class="g"><label>Học kỳ bắt đầu<input type="date" id="ex-a" data-ex="ka" value="${e(x.ka)}"></label><label>Học kỳ kết thúc<input type="date" id="ex-b" data-ex="kb" value="${e(x.kb)}"></label><label>Bắt đầu ôn sớm nhất<input type="date" id="ex-s" data-ex="start" value="${e(x.start)}"></label><label>Ngày thi môn đầu tiên<input type="date" id="ex-f" data-ex="first" value="${e(x.first)}"></label><label>Khoảng cách giữa các môn<select id="ex-g" data-ex="gap">${opt([[1,'1 ngày'],[2,'2 ngày'],[3,'3 ngày'],[4,'4 ngày']],x.gap)}</select></label><label>Số buổi ôn mỗi ngày<select id="ex-p" data-ex="per">${opt([[1,'1 buổi'],[2,'2 buổi'],[3,'3 buổi'],[4,'4 buổi']],x.per)}</select></label></div>
  ${miss.length?`<p class="red" role="status" style="margin-top:14px"><b>Chưa xếp đủ buổi cho: ${miss.map(e).join(', ')}.</b> Hãy bắt đầu sớm hơn, tăng số buổi mỗi ngày hoặc bớt môn.</p>`:''}
  ${sai.length?`<p class="red" role="status" style="margin-top:14px"><b>Ngày thi đang trước khi học xong: ${sai.map(c=>e(c.name)).join(', ')}.</b> Hãy sửa ngày học xong hoặc ngày thi.</p>`:''}
- <div style="margin-top:22px">${L.map(c=>`<div class="exl"><div class="row" style="flex-wrap:nowrap"><div><b>${e(c.name)}</b><br><span class="mut">${cua(c).length?'':'Chưa có buổi học hằng tuần'}</span>${cua(c).map(o=>`<button class="q" data-a="session" data-id="${o.id}" aria-label="Sửa buổi học ${DAYS[o.day]}" style="font-weight:500;padding-left:0">${DAYS[o.day]} ${e(o.start)}–${e(o.end)}${o.room?', '+e(o.room):''}${o.ended?' (đã kết thúc)':''}</button>`).join('')} <button class="q" data-a="exses" data-id="${c.id}">Thêm buổi học</button></div><button class="x" data-a="exrm" data-id="${c.id}" aria-label="Bỏ ${e(c.name)} khỏi lịch">✕</button></div>
+ <div style="margin-top:22px">${L.map(c=>`<div class="exl"><div class="row" style="flex-wrap:nowrap"><div><b>${e(c.name)}</b><br><span class="mut">${cua(c).length?'':'Chưa có buổi học hằng tuần'}</span>${cua(c).map(o=>`<button class="q" data-a="session" data-id="${o.id}" aria-label="Sửa buổi học ${DAYS[o.day]}" style="font-weight:500;padding-left:0">${DAYS[o.day]} ${e(o.start)}–${e(o.end)}${o.room?', '+e(o.room):''}${o.ended?' (đã kết thúc)':''}</button>`).join('')} <button class="q" data-a="exses" data-id="${c.id}">Thêm buổi học</button><button class="q" data-a="tlo" data-id="${c.id}">Tìm tài liệu</button></div><button class="x" data-a="exrm" data-id="${c.id}" aria-label="Bỏ ${e(c.name)} khỏi lịch">✕</button></div>
  <div class="g"><label>Học từ<input type="date" id="ea${c.id}" data-exh="a" data-id="${c.id}" value="${e(c.a)}"></label><label>Học xong<input type="date" id="eb${c.id}" data-exh="b" data-id="${c.id}" value="${e(c.b)}"></label><label>Bắt đầu ôn<input type="date" id="er${c.id}" data-exr="${c.id}" value="${e(c.r||c.on)}"></label><label>Ngày thi<input type="date" id="ed${c.id}" data-exd="${c.id}" value="${c.d}"></label><label>Hình thức<select id="ef${c.id}" data-exf="${c.id}">${opt(Object.entries(HT),c.form)}</select></label></div></div>`).join('')||'<p>Chưa chọn môn nào. Tick môn ở danh sách bên dưới.</p>'}</div>
  <div class="row" style="justify-content:start;margin-top:14px"><label style="flex:0 1 340px">Thêm môn khác<select id="exadd"><option value="">Chọn môn trong chương trình</option>${every.filter(c=>c.year&&!x.sel[c.id]).sort((a,b)=>key(a)-key(b)).map(c=>`<option value="${c.id}">${e(c.name)}</option>`).join('')}</select></label></div></section>
  ${wks.length?`<section><h2 class="head">Lịch từng ngày</h2>${wks.map(w=>`<div class="week wk">${[0,1,2,3,4,5,6].map(i=>cell(add(w,i))).join('')}</div>`).join('')}</section>`:''}
@@ -504,6 +565,10 @@ const saveUI=(p,quiet)=>{const s=cl(st());s.ui=p?{...s.ui,...p}:{};put('settings
 const A={
  async exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await KHO.xuat()],{type:'application/json'}));a.download='sao-luu-gpa-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Đã tạo bản sao lưu.')},
  imp0(){imp=null;render()},async imp1(){const o=imp;imp=null;for(const i in pend)delete pend[i];try{await KHO.nhap(o);lib=null;render();toast('Đã nhập dữ liệu từ bản sao lưu.')}catch{render();toast('Chưa nhập được. Bộ nhớ trình duyệt có thể đã đầy.')}},
+ tlo(b){tlm=b.id;tlq='';location.hash='tai-lieu'},che(){che=!che;render()},
+ tim(b){const c={id:b.id,...docs[b.id]};if(MANG){tim(c,tlq,true);render()}},
+ tluu(b){put(uid('t'),{kind:'tl',c:b.id,name:b.n,url:b.u,doc:false});render();toast('Đã lưu tài liệu.')},
+ tlthem(b){const n=$('#tln').value.trim(),u=$('#tlu').value.trim();if(!n)return toast('Hãy nhập tên tài liệu.');if(u&&!duoc(u))return toast('Đường dẫn phải bắt đầu bằng https://');put(uid('t'),{kind:'tl',c:b.id,name:n,url:u,doc:false});render();toast('Đã thêm tài liệu.')},
  exses(b){dlg('session',null,{name:docs[b.id].name})},
  exrm(b){const l=cl(exOf(st()).sel);delete l[b.id];saveEx({sel:l});render()},expre(b){const o=docs.settings,l=b.k==='psy'?PSY:Object.keys(EX).filter(k=>docs[cid(k)]?.kind==='course'&&key(docs[cid(k)])==b.k);saveEx({sel:pick0(l),done:{}});render();scrollTo(0,0);toast('Đã xếp lại lịch với '+l.length+' môn.',()=>{put('settings',o||cl(BASE));render()})},
  open(b){open[b.id]=!open[b.id];render()},year(b){year=+b.y;render()},course(b){dlg('course',b.id)},session(b){dlg('session',b.id)},task(b){dlg('task',b.id)},close,
@@ -523,6 +588,10 @@ const A={
  async copy(){const m=sum(),t=[['Năm','Kỳ','Mã học phần','Môn học','Tín chỉ','Hệ 10','Hệ 4','Điểm chữ','Trạng thái'],...m.every.filter(c=>c.pick!==false).sort((a,b)=>key(a)-key(b)).map(c=>[c.year||'',c.year?T[c.term]:'',c.code||'',c.name,c.credits,c.x==null?'':c.x.toFixed(2),c.g4??'',c.ch,c.status])].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Đã sao chép. Dán thẳng vào Google Sheets hoặc Excel.')}catch{toast('Trình duyệt không cho sao chép.')}}};
 addEventListener('click',ev=>{const b=ev.target.closest?.('[data-a]');if(b)A[b.dataset.a](b.dataset)});
 addEventListener('change',ev=>{const t=ev.target,d=t.dataset;if(t.closest('dialog')){if(draft?.type==='session'&&t.id==='f-name'){const h=kyHoc(exOf(st()),timMon(t.value));$('#f-a').value=h.a;$('#f-b').value=h.b}return}
+ if(t.id==='tln'||t.id==='tlu')return;
+ if(t.id==='tlm'){tlm=t.value;tlq='';later();return}
+ if(t.id==='tlq'){tlq=t.value.trim();later();return}
+ if(d.tld){put(d.tld,{...cl(docs[d.tld]),doc:t.checked});later();return}
  if(t.id==='bf'){t.files[0]?.text().then(x=>{imp=KHO.doc(x);if(isNaN(new Date(imp.ngay)))imp.ngay=Date.now();render()}).catch(()=>{imp=null;render();toast('Tệp này không phải bản sao lưu của trang.')});return}
  if(t.id==='pf'){addPics(t.files);return}
  if(d.part){saveUI({parts:{...st().ui.parts,[d.part]:t.value}},true);later();return}
@@ -569,7 +638,7 @@ async function boot(){
  if(!db||!u){clearTimeout(slow);docs={...base};mode='demo';render();return}
  col=db.collection('data/users/'+u);
  col.onSnapshot(q=>{if(!q.metadata.fromCache)clearTimeout(slow);snap(q)},()=>{clearTimeout(slow);if(mode==='load')$('#main').innerHTML='<div class="w"><section><p>Không mở được dữ liệu của bạn. Hãy tải lại trang.</p></section></div>';else{failed='Trang đã mất kết nối với nơi lưu dữ liệu. Hãy tải lại trang trước khi nhập tiếp.';note()}})}
-function go(d){if(d?.tab){year=d.year||9;open=d.open||{};distK=d.distK;wk=d.wk}render();boot();if(d?.dlg)dlg(d.dlg.type,d.dlg.id,d.dlg.v)}
+function go(d){if(d?.tab){year=d.year||9;open=d.open||{};distK=d.distK}render();boot();if(d?.dlg)dlg(d.dlg.type,d.dlg.id,d.dlg.v)}
 go();
 }
 </script><style>
