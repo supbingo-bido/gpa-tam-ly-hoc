@@ -121,10 +121,12 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const pd=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},dm=s=>{const d=pd(s);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()};
 const T={1:'Kỳ 1',2:'Kỳ 2',3:'Kỳ hè'},DAYS=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'],PR=['Gấp','Cao','Vừa','Khác'];
 const tn=k=>'Năm '+Math.floor(k/10)+' '+T[k%10].toLowerCase(),key=c=>c.year?c.year*10+ +c.term:0;
-const BASE={kind:'settings',target:3.2,total:126,year:2,term:2,risk:2.5,round:'',scholar:{},ui:{},
- scale:[[9,4,'A+'],[8.5,3.7,'A'],[8,3.5,'B+'],[7,3,'B'],[6.5,2.5,'C+'],[5.5,2,'C'],[5,1.5,'D+'],[4,1,'D'],[0,0,'F']],
+const BASE={kind:'settings',target:3.2,total:126,year:2,term:2,risk:2.5,round:'1',scholar:{},ui:{},
+ scale:[[9.2,4,'A+'],[8.5,3.7,'A'],[7.7,3.5,'B+'],[7,3,'B'],[6.2,2.5,'C+'],[5.5,2,'C'],[4.7,1.5,'D+'],[4,1,'D'],[2.1,.5,'F+'],[0,0,'F']],
  ranks:[[3.6,'Xuất sắc'],[3.2,'Giỏi'],[2.5,'Khá'],[2,'Trung bình'],[1,'Trung bình yếu'],[0,'Yếu / Kém']],
- types:[['Điểm chuyên cần',10],['Kiểm tra giữa kỳ',30],['Thi cuối kỳ',60]]};
+ types:[['Điểm quá trình',40],['Thi kết thúc học phần',60]]};
+// Bản cũ lưu sẵn thang điểm mẫu; ai chưa tự sửa thì chuyển sang thang của trường
+const OLDS=JSON.stringify([[9,4,'A+'],[8.5,3.7,'A'],[8,3.5,'B+'],[7,3,'B'],[6.5,2.5,'C+'],[5.5,2,'C'],[5,1.5,'D+'],[4,1,'D'],[0,0,'F']]),OLDT=JSON.stringify([['Điểm chuyên cần',10],['Kiểm tra giữa kỳ',30],['Thi cuối kỳ',60]]);
 // Kế hoạch đào tạo ngành TLH: [mã, tên, tín chỉ, học kỳ 1-8, nhóm tự chọn]. Không gồm thể chất và quốc phòng (dòng 1-13 của file)
 const PLAN=[
  ["TTCM0722H","Tư tưởng Hồ Chí Minh",2,1,""],
@@ -236,7 +238,7 @@ function look(u){u={...UI,...u};for(const k of['color','red'])if(!HEX.test(u[k])
 try{look(JSON.parse(localStorage.getItem('gpa-ui')||'{}'))}catch{}
 
 let docs={},mode='load',col=null,failed='',tab='',year=9,open={},distK='',wk=0,imp=null,showDone=false,confirmWipe=false,draft=null;
-const st=()=>docs.settings?{...BASE,...docs.settings}:cl(BASE);
+const st=()=>{if(!docs.settings)return cl(BASE);const s={...BASE,...docs.settings};if(JSON.stringify(s.scale)===OLDS){s.scale=cl(BASE.scale);s.round=BASE.round}if(JSON.stringify(s.types)===OLDT)s.types=cl(BASE.types);return s};
 const of=k=>Object.entries(docs).filter(x=>x[1].kind===k).map(([id,d])=>({id,...d}));
 
 // ---- Tính điểm ----
@@ -247,7 +249,7 @@ function calc(c,s){
  let x=w?fix(p/w):null;if(c.final!=null){x=c.final;w=100}if(x!=null&&s.round==='1')x=Math.round(fix(x*10))/10;
  const g=conv(s,x),lock=w>=99;return{...c,w,p,all,x,g4:g?g[1]:null,ch:g?g[2]:'',lock,status:!c.year?'Chưa xếp kỳ':lock?'Đã chốt':w?'Đang học':'Chưa có điểm'}}
 function best(list){const m={};for(const c of list){const k=c.name.trim().toLowerCase();if(!m[k]||c.g4>m[k].g4)m[k]=c}return Object.values(m)}
-function agg(list){let t=0,p=0,ok=0;for(const c of list){t+=c.credits;p+=c.credits*c.g4;if(c.g4>0)ok+=c.credits}return{t,p,ok,gpa:t?p/t:null}}
+function agg(list){let t=0,p=0,ok=0;for(const c of list){t+=c.credits;p+=c.credits*c.g4;if(c.g4>=1)ok+=c.credits}return{t,p,ok,gpa:t?p/t:null}}
 const need=(s,a)=>s.total-a.ok>0?(s.target*s.total-a.p)/(s.total-a.ok):null;
 function sum(){
  const s=st(),every=of('course').map(c=>calc(c,s)),cs=every.filter(c=>c.pick!==false&&!c.nogpa),lk=cs.filter(c=>c.lock&&c.year),a=agg(best(lk)),cur=s.year*10+ +s.term;
@@ -360,7 +362,7 @@ const V={
  <div class="b-up"><h2 class="head">Kiểm tra sắp tới</h2><ul class="l">${up.map(i=>`<li><span><b>${e(i.c)}</b><br><span class="mut">${e(i.type)}</span></span><b>${dm(i.date)}</b></li>`).join('')||'<li>Chưa có lịch. Điền ngày cho một cột điểm chưa có điểm ở trang Bảng điểm, lịch sẽ hiện ở đây.</li>'}</ul></div></section></div>`},
 'bang-diem'(m){const{s}=m,ys=[1,2,3,4,5,6].filter(y=>y<=4||m.every.some(c=>c.year==y)),free=m.every.filter(c=>!c.year&&c.pick!==false);
  const co=c=>{const bad=c.g4!=null&&c.target&&c.g4<(s.scale.find(l=>l[2]===c.target)||[0,0])[1],o=open[c.id];
- return`<div class="course"><div class="cr"><button id="o-${c.id}" data-a="open" data-id="${c.id}" aria-expanded="${!!o}"><b>${e(c.name)}</b><span class="mut">${c.code?`<span class="ma">${e(c.code)}, </span>`:''}${[c.credits+' tín chỉ',c.nogpa?'không tính GPA':'',c.target?'mục tiêu '+e(c.target):''].filter(Boolean).join(', ')}</span></button><input id="fn-${c.id}" data-fin="${c.id}" inputmode="decimal" autocomplete="off" aria-label="Điểm hệ 10 môn ${e(c.name)}" value="${c.final??''}" placeholder="${c.final==null&&c.x!=null?c.x.toFixed(2):''}"><span class="n h4">${c.g4==null?'–':c.g4.toFixed(1)}</span><span class="letter ${bad||c.ch==='F'?'b':''}">${e(c.ch)}</span><span class="mut n h tt">${c.status==='Đang học'?'Đã có '+Math.round(c.w)+'%':c.status}</span></div>${o?det(c,s):''}</div>`};
+ return`<div class="course"><div class="cr"><button id="o-${c.id}" data-a="open" data-id="${c.id}" aria-expanded="${!!o}"><b>${e(c.name)}</b><span class="mut">${c.code?`<span class="ma">${e(c.code)}, </span>`:''}${[c.credits+' tín chỉ',c.nogpa?'không tính GPA':'',c.target?'mục tiêu '+e(c.target):''].filter(Boolean).join(', ')}</span></button><input id="fn-${c.id}" data-fin="${c.id}" inputmode="decimal" autocomplete="off" aria-label="Điểm hệ 10 môn ${e(c.name)}" value="${c.final??''}" placeholder="${c.final==null&&c.x!=null?c.x.toFixed(2):''}"><span class="n h4">${c.g4==null?'–':c.g4.toFixed(1)}</span><span class="letter ${bad||c.g4!=null&&c.g4<1?'b':''}">${e(c.ch)}</span><span class="mut n h tt">${c.status==='Đang học'?'Đã có '+Math.round(c.w)+'%':c.status}</span></div>${o?det(c,s):''}</div>`};
  const miss=(l,g)=>Math.max(0,G[g][2]-m.every.filter(c=>c.grp===g&&c.pick).reduce((t,c)=>t+c.credits,0));
  const tr=(y,t)=>{const l=m.every.filter(c=>c.year==y&&c.term==t),k=y*10+t,g=m.terms.find(x=>x.k===k);if(!l.length&&t===3)return'';
   const gs=[...new Set(l.map(c=>c.grp).filter(g=>G[g]))],plan=(g?.cr||0)+gs.reduce((a,x)=>a+miss(l,x),0);
@@ -409,10 +411,10 @@ const V={
  <section><h2>Hiện hoặc ẩn</h2><p class="mut head">Bỏ tick phần bạn không dùng. Dữ liệu bên trong vẫn được giữ.</p><div class="uig">${OFF.map(([h,l])=>`<div style="gap:0"><h3>${h}</h3>${l.map(([k,n])=>`<label class="ck" style="font-size:16px"><input type="checkbox" id="u-${k}" data-off="${k}" ${u.off.includes(k)?'':'checked'}>${n}</label>`).join('')}</div>`).join('')}</div></section></div>`},
 'cai-dat'({s}){const rows=(n,cols,h)=>`<div class="ed" style="grid-template-columns:${cols} 44px"><b class="mut">${h.join('</b><b class="mut">')}</b><span></span></div>${s[n].map((r,i)=>`<div class="ed" style="grid-template-columns:${cols} 44px">${r.map((v,j)=>`<input id="${n}${i}_${j}" data-tab="${n}" data-i="${i}" data-j="${j}" value="${e(v)}" ${typeof v==='number'?'inputmode="decimal"':''} aria-label="${h[j]} dòng ${i+1}">`).join('')}<button class="x" data-a="rm" data-tab="${n}" data-i="${i}" aria-label="Xóa dòng ${i+1}">✕</button></div>`).join('')}<button data-a="addrow" data-tab="${n}">Thêm dòng</button>`;
  return`<div class="w"><section><h2 class="head">Mục tiêu và kỳ hiện tại</h2><div class="g"><label>GPA mục tiêu (hệ 4)<input id="s-t" inputmode="decimal" data-set="target" value="${s.target}"></label><label>Tổng tín chỉ cần học<input id="s-c" inputmode="numeric" data-set="total" value="${s.total}"></label><label>Năm hiện tại<select id="s-y" data-set="year">${opt([1,2,3,4,5,6],s.year)}</select></label><label>Kỳ hiện tại<select id="s-k" data-set="term">${opt(Object.entries(T),s.term)}</select></label><label>Làm tròn điểm môn trước khi quy đổi<select id="s-r" data-set="round">${opt([['','Không làm tròn'],['1','Một chữ số thập phân']],s.round)}</select></label></div></section>
- <section class="two"><div><h2>Quy đổi thang điểm</h2><p class="mut head">Mỗi trường một khác, hãy đối chiếu với quy chế đào tạo của trường bạn.</p>${rows('scale','1fr 1fr 1fr',['Hệ 10 từ','Hệ 4','Điểm chữ'])}</div><div><h2>Loại điểm thành phần</h2><p class="mut head">Dùng làm mẫu khi thêm môn. Trọng số của từng môn vẫn sửa riêng được.</p>${rows('types','2.4fr 1fr',['Tên loại điểm','Trọng số %'])}<h2 style="margin:32px 0 12px">Xếp loại học lực</h2>${rows('ranks','1fr 2fr',['Hệ 4 từ','Xếp loại'])}</div></section>
+ <section class="two"><div><h2>Quy đổi thang điểm</h2><p class="mut head">Theo thang điểm của trường, điểm môn được làm tròn một chữ số thập phân trước khi quy đổi.</p>${rows('scale','1fr 1fr 1fr',['Hệ 10 từ','Hệ 4','Điểm chữ'])}</div><div><h2>Loại điểm thành phần</h2><p class="mut head">Dùng làm mẫu khi thêm môn. Trọng số của từng môn vẫn sửa riêng được.</p>${rows('types','2.4fr 1fr',['Tên loại điểm','Trọng số %'])}<h2 style="margin:32px 0 12px">Xếp loại học lực</h2>${rows('ranks','1fr 2fr',['Hệ 4 từ','Xếp loại'])}</div></section>
  <section id="saoluu"><h2>Sao lưu</h2><p class="mut head" style="max-width:75ch">Dữ liệu chỉ nằm trong trình duyệt trên máy này. Xóa dữ liệu duyệt web hoặc đổi máy là mất, nên hãy tải bản sao lưu thường xuyên. Muốn dùng ở máy khác, mở trang ở đó rồi nhập tệp sao lưu.</p>
  ${imp?`<div class="row" style="justify-content:start"><b>Thay toàn bộ dữ liệu đang có bằng bản sao lưu ngày ${dm(iso(new Date(imp.ngay)))}?</b><button class="x" data-a="imp1">Thay dữ liệu</button><button data-a="imp0">Không thay</button></div>`:'<div class="row" style="justify-content:start;align-items:end"><button class="p" data-a="exp">Tải bản sao lưu</button><label>Nhập bản sao lưu<input type="file" id="bf" accept=".json,application/json"></label></div>'}</section>
- <section><h2>Cách trang này tính</h2><p style="max-width:68ch;margin-top:8px">Điểm môn là trung bình có trọng số của các điểm đã nhập. Môn được chốt khi có điểm tổng kết, hoặc khi các điểm thành phần đã nhập chiếm đủ 100%. GPA chỉ tính môn đã chốt, theo tín chỉ. Học lại thì thêm môn cùng tên ở kỳ mới, GPA tích lũy sẽ lấy lần có điểm cao nhất. Môn 0 điểm hệ 4 vẫn tính vào GPA nhưng không tính vào số tín chỉ đã xong.</p></section>
+ <section><h2>Cách trang này tính</h2><p style="max-width:68ch;margin-top:8px">Điểm môn là trung bình có trọng số của các điểm đã nhập. Môn được chốt khi có điểm tổng kết, hoặc khi các điểm thành phần đã nhập chiếm đủ 100%. GPA chỉ tính môn đã chốt, theo tín chỉ. Học lại thì thêm môn cùng tên ở kỳ mới, GPA tích lũy sẽ lấy lần có điểm cao nhất. Điểm môn mặc định bằng điểm quá trình × 0,4 cộng điểm thi kết thúc học phần × 0,6. Môn điểm F và F+ vẫn tính vào GPA nhưng không tính vào số tín chỉ đã xong.</p></section>
  ${mode==='live'?`<section><h2>Xóa dữ liệu</h2><p class="mut head">Xóa mọi điểm, lịch học và việc cần làm, đưa danh sách môn về đúng kế hoạch đào tạo. Cài đặt và giao diện được giữ lại.</p>${confirmWipe?'<div class="row" style="justify-content:start"><b>Xóa hết và không thể khôi phục?</b><button class="x" data-a="wipe2">Xóa tất cả</button><button data-a="wipe0">Không xóa</button></div>':'<button class="x" data-a="wipe">Xóa dữ liệu của tôi</button>'}</section>`:''}</div>`}};
 function det(c,s){
  const L=letters(s),cut=L.find(l=>l[2]===c.target),rem=100-c.w,n=cut&&rem>1&&c.w<99&&c.w>0?(cut[0]*100-c.p)/rem:null;
