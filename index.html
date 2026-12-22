@@ -305,12 +305,16 @@ async function layWiki(ds,q,ng){const l=ds?.split('|'),p=new URLSearchParams({ac
  const ps=(o.pages||[]).filter(x=>!x.missing&&!x.pageprops&&x.extract?.length>60),cuoi=n=>{for(let i=0;i<4&&ve[n];i++)n=ve[n];return n};
  const kq=l?l.map(n=>[n,ps.find(x=>x.title===cuoi(n))]).filter(x=>x[1]):ps.sort((a,b)=>a.index-b.index).map(x=>[x.title,x]);
  return kq.map(([n,x])=>({n,t:tomGon(x.extract),u:`https://${ng}.wikipedia.org/wiki/`+encodeURIComponent(x.title.replace(/ /g,'_'))}))}
+// Dự phòng khi OpenAlex hết lượt: Crossref, chỉ giữ bài có đúng cụm từ trong tên
+async function layDuPhong(q){const ph=q.toLowerCase().split('|').map(x=>x.trim()),thay=new Set();
+ const l=await Promise.all(ph.map(x=>lay('https://api.crossref.org/works?rows=30&select=title,DOI,issued,container-title&query.title='+encodeURIComponent(x))));
+ return l.flatMap(o=>o.message?.items||[]).map(x=>({n:String(x.title?.[0]||'').replace(/<[^>]*>/g,''),u:'https://doi.org/'+encodeURI(x.DOI||''),s:[x['container-title']?.[0],x.issued?.['date-parts']?.[0]?.[0]].filter(Boolean).join(', ')})).filter(x=>{const n=x.n.toLowerCase().normalize('NFC');return ph.some(y=>n.includes(y.normalize('NFC')))&&!thay.has(n)&&thay.add(n)}).slice(0,8)}
 async function layBao(q){const ph=q.split('|').map(x=>'"'+x.replace(/["|,:]/g,' ').trim()+'"').join('|');
  const o=await lay('https://api.openalex.org/works?per_page=8&select=title,publication_year,open_access,primary_location&filter='+encodeURIComponent('is_oa:true,language:vi,title.search:'+ph));
  return(o.results||[]).map(x=>({n:String(x.title||'').replace(/<[^>]*>/g,''),u:x.open_access?.oa_url||x.primary_location?.landing_page_url,s:[x.primary_location?.source?.display_name,x.publication_year].filter(Boolean).join(', ')})).filter(x=>x.n&&duoc(x.u))}
 const khoaTL=(id,q)=>id+'|'+q;
 async function tim(c,q,lai){const k=khoaTL(c.id,q);if(TL[k]&&!lai)return;const o=TL[k]={dang:true},v=!q&&KN[c.code];
- const[w,b]=await Promise.allSettled([layWiki(v?.[0],q||tuTim(c),v?.[2]||'vi'),layBao(q||v?.[1]||tuTim(c))]);
+ const[w,b]=await Promise.allSettled([layWiki(v?.[0],q||tuTim(c),v?.[2]||'vi'),layBao(q||v?.[1]||tuTim(c)).catch(()=>{o.dp=true;return layDuPhong(q||v?.[1]||tuTim(c))})]);
  o.w=w.value;o.b=b.value;o.dang=false;if(TL[k]===o&&tab==='tai-lieu')typing()||down?due=true:render()}
 
 // ---- Điểm thi cần đạt ----
@@ -465,7 +469,7 @@ const V={
  ${y?.length?`<p class="mut head">${th?`Tổng hợp ngày ${dm(th.at)}${th.q?' cho từ khóa “'+e(th.q)+'”':''}. Có thể có chỗ sai, hãy đối chiếu với giáo trình.`:'Trích phần mở đầu bài Wikipedia, giấy phép CC BY-SA. Hãy đối chiếu với giáo trình trước khi học thuộc.'}</p>${y.map(kn).join('')}`:`<p>${o.dang?'Đang tìm…':MANG?(o.w?'Không tìm thấy khái niệm nào. Hãy thử từ khóa ngắn hơn.':'Chưa tải được Wikipedia. Hãy kiểm tra mạng rồi bấm Tìm lại.'):'Chưa có bản tổng hợp cho môn này.'}</p>`}
  ${th?.h?.length?`<h3 style="margin-top:22px">Câu hỏi tự kiểm tra</h3><ol>${th.h.map(x=>`<li>${e(x)}</li>`).join('')}</ol>`:''}</section>
  <section><h2 class="head">Tài liệu đọc miễn phí</h2>${!tlq&&KTL[c.code]?`<h3>Đã chọn sẵn cho môn này</h3><ul class="l">${KTL[c.code].map(x=>li(...x)).join('')}</ul>`:''}
- ${MANG||b?.length?`<h3 style="margin-top:18px">${MANG?'Bài báo tiếng Việt':'Nguồn'}</h3>${b?.length?`<ul class="l">${b.map(x=>li(x.n,x.u,x.s)).join('')}</ul>`:`<p>${o.dang?'Đang tìm…':o.b?'Không có bài báo nào khớp. Hãy thử từ khóa khác.':'Chưa tải được danh sách bài báo. Hãy bấm Tìm lại sau ít phút.'}</p>`}`:''}
+ ${MANG||b?.length?`<h3 style="margin-top:18px">${MANG?'Bài báo tiếng Việt':'Nguồn'}</h3>${o.dp&&b?.length?'<p class="mut">OpenAlex đang hết lượt nên danh sách này lấy từ Crossref, một số bài có thể không cho đọc miễn phí.</p>':''}${b?.length?`<ul class="l">${b.map(x=>li(x.n,x.u,x.s)).join('')}</ul>`:`<p>${o.dang?'Đang tìm…':o.b?'Không có bài báo nào khớp. Hãy thử từ khóa khác.':'Chưa tải được danh sách bài báo. Hãy bấm Tìm lại sau ít phút.'}</p>`}`:''}
  <h3 style="margin-top:18px">Tìm “${e(ten)}” ở trang khác</h3><div class="nk">${[['Giáo trình PDF trên Google','https://www.google.com/search?q='+Q(`giáo trình "${ten}" filetype:pdf`)],['Câu hỏi ôn tập trên Google','https://www.google.com/search?q='+Q(`câu hỏi ôn tập "${ten}" đáp án`)],['Google Scholar','https://scholar.google.com/scholar?hl=vi&q='+Q(ten)],['Video bài giảng trên YouTube','https://www.youtube.com/results?search_query='+Q('bài giảng '+ten)]].map(x=>`<a href="${e(x[1])}" target="_blank" rel="noopener noreferrer">${x[0]}</a>`).join('')}</div></section>
  <section><h2 class="head">Đã lưu cho môn này</h2><ul class="l">${luu.map(x=>`<li class="tl"><input type="checkbox" id="td${x.id}" data-tld="${x.id}" ${x.doc?'checked':''} aria-label="Đã đọc ${e(x.name)}"><span class="ld ${x.doc?'ok':''}">${duoc(x.url)?`<a href="${e(x.url)}" target="_blank" rel="noopener noreferrer">${e(x.name)}</a>`:e(x.name)}</span><button class="q" data-a="del" data-id="${x.id}" aria-label="Xóa ${e(x.name)}">Xóa</button></li>`).join('')||'<li>Chưa lưu tài liệu nào.</li>'}</ul>
  <div class="tk" style="margin-top:16px"><label>Tên tài liệu của bạn<input id="tln" maxlength="160"></label><label>Đường dẫn<input id="tlu" type="url" placeholder="https://"></label><button data-a="tlthem" data-id="${c.id}">Thêm tài liệu</button></div></section></div>`},
