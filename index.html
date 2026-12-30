@@ -30,7 +30,7 @@ section{padding-block:32px}section+section{border-top:1px solid var(--line)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.head{margin-bottom:14px}
 .l{list-style:none;margin:0;padding:0}.l li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
-.dist{display:grid;grid-template-columns:34px minmax(0,1fr);gap:7px 10px;align-items:center}.dist i{display:inline-block;height:20px;background:var(--fill);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.cc{font-size:15px}.cc td,.cc th{padding:7px 6px;text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}.cc th:first-child,.cc .cb{text-align:left}.cc thead th{font-size:13px;color:var(--mut);border-top:0;vertical-align:bottom}.cc .cb{width:36%}.cc i{display:inline-block;height:18px;background:var(--fill);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:7px}.cc tfoot td,.cc tfoot th{border-top:2px solid var(--fill);vertical-align:top}.cc td .mut{font-size:13px}.cc tbody td,.cc td b{white-space:nowrap}@media(max-width:480px){.cc{font-size:14px}.cc .cb{width:20%}.cc td,.cc th{padding-inline:4px}}
 .pinkb{background:var(--pink);border-radius:var(--r);padding:20px}
 button,select,input,textarea{font:inherit;color:var(--ink)}
 button{min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);padding:8px 14px;font-weight:600;cursor:pointer}
@@ -529,6 +529,9 @@ function render(){due=false;const f=document.activeElement?.id,s=st();
  $('#main').innerHTML=V[tab](m);if(f&&!$('#dlg').open)document.getElementById(f)?.focus({preventScroll:true});chart();if(tabCu!==tab){tabCu=tab;const n=$('nav'),a=n.querySelector('[aria-current]');if(a)n.scrollLeft+=a.getBoundingClientRect().left-n.getBoundingClientRect().left-40}}
 const opt=(l,v)=>l.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${e(a)}"${String(a)===String(v??'')?' selected':''}>${e(b)}</option>`}).join('');
 const letters=s=>[...s.scale].sort((a,b)=>b[0]-a[0]);
+// Cơ cấu điểm chữ: số môn, tách môn 3 và 2 tín chỉ, và tổng tín chỉ; cột Khác chỉ hiện khi có môn số tín chỉ khác
+function cc(L,dl,cnt,mx){const N=[[3,'3 tín chỉ',c=>c.credits==3],[2,'2 tín chỉ',c=>c.credits==2],[0,'Khác',c=>c.credits!=3&&c.credits!=2]].filter(n=>n[0]||dl.some(n[2])),tc=l=>fix(l.reduce((t,c)=>t+c.credits,0)),o=v=>v?`${v} môn`:'<span class="mut">–</span>';
+ return`<table class="cc"><thead><tr><th scope="col">Điểm</th><th scope="col" class="cb">Số môn</th>${N.map(n=>`<th scope="col">${n[1]}</th>`).join('')}<th scope="col">Tổng tín chỉ</th></tr></thead><tbody>${L.map((l,i)=>{const d=dl.filter(c=>c.ch===l[2]);return`<tr><th scope="row">${e(l[2])}</th><td class="cb"><i style="width:calc((100% - 26px)*${cnt[i]/mx})"></i>${cnt[i]}</td>${N.map(n=>`<td>${o(d.filter(n[2]).length)}</td>`).join('')}<td><b>${tc(d)||'<span class="mut">–</span>'}</b></td></tr>`}).join('')}</tbody><tfoot><tr><th scope="row">Tổng</th><td class="cb"><b>${dl.length}</b></td>${N.map(n=>{const d=dl.filter(n[2]);return`<td><b>${d.length} môn</b><br><span class="mut">${tc(d)} tín chỉ</span></td>`}).join('')}<td><b>${tc(dl)}</b></td></tr></tfoot></table>`}
 const V={
 'hom-nay'({s,every}){const n=nay(),x=exOf(s),{L,S}=sched(x),d0=new Date(),toi=thiToi()[0],hs=lopNgay(x,n,L),on=S.filter(o=>o.k===n),tre=S.filter(o=>o.k<n&&!x.done[o.id]),sau=S.find(o=>o.k>n&&!x.done[o.id]),dt=denHan(),g=gio(),phut=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),coThe=of('cd').some(o=>o.l.length);
  const cd=k=>gapd(n,k),bao=k=>cd(k)<0?`Quá hạn ${-cd(k)} ngày`:cd(k)===0?'Hôm nay':cd(k)===1?'Ngày mai':`Còn ${cd(k)} ngày`;
@@ -591,7 +594,7 @@ const V={
  <div class="b-risk"><div class="row head"><h2>Môn đang rủi ro</h2><label class="ck">Dưới mức<input id="risk" style="width:76px;margin:0" inputmode="decimal" data-set="risk" value="${s.risk}"></label></div>
  <ul class="l">${risk.map(c=>`<li><span><b>${e(c.name)}</b><br><span class="mut">${c.credits} tín chỉ, đã có ${Math.round(c.w)}% điểm</span></span><b class="red">${c.g4.toFixed(1)}</b></li>`).join('')||'<li>Không có môn đang học nào dưới mức này.</li>'}</ul></div></section>
  <section class="two s2"><div class="b-dist"><div class="row head"><h2>Cơ cấu điểm chữ</h2><select class="s" id="dist" aria-label="Phạm vi">${opt([['all','Tất cả'],...[...new Set(ks.map(k=>Math.floor(k/10)))].map(y=>['y'+y,'Cả năm '+y]),...ks.map(k=>[k,tn(k)])],scope)}</select></div>
- <div class="dist">${L.map((l,i)=>`<b>${e(l[2])}</b><span><i style="width:calc((100% - 70px)*${cnt[i]/mx})"></i>${cnt[i]}${cnt[i]?' môn':''}</span>`).join('')}</div></div>
+ ${cc(L,dl,cnt,mx)}</div>
  <div class="b-up"><h2 class="head">Kiểm tra sắp tới</h2><ul class="l">${up.map(i=>`<li><span><b>${e(i.c)}</b><br><span class="mut">${e(i.type)}</span></span><b>${dm(i.date)}</b></li>`).join('')||'<li>Chưa có lịch. Điền ngày cho một cột điểm chưa có điểm ở trang Bảng điểm, lịch sẽ hiện ở đây.</li>'}</ul></div></section></div>`},
 'bang-diem'(m){const{s}=m,ys=[1,2,3,4,5,6].filter(y=>y<=4||m.every.some(c=>c.year==y)),free=m.every.filter(c=>!c.year&&c.pick!==false);
  const co=c=>{const bad=c.g4!=null&&c.target&&c.g4<(s.scale.find(l=>l[2]===c.target)||[0,0])[1],o=open[c.id];
